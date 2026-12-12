@@ -136,6 +136,55 @@ label.big-b{cursor:pointer;display:inline-block}
 .show>*{margin:4px}.dots i{margin:0 3px}.act .lv i{margin:0 2px}.crew svg{margin:0 2px}.addrow>*{margin:4px 0}
 .show .q{height:92px;height:clamp(54px,12vmin,130px)}
 @supports not (aspect-ratio:1){.mc .back{padding:19% 0;height:auto}.mc{min-height:80px}}
+/* ===== horizontal (tablet acostada): todo entra en la pantalla. 1rem = 1% del alto real (lo fija el JS) ===== */
+@media (orientation:landscape) and (min-width:600px){
+ body{overflow:hidden}
+ .wrap{max-width:none;padding:1.6rem 2.2vw;height:100rem}
+ #home:not([hidden]){display:flex;flex-direction:column;height:96.8rem;overflow-y:auto}
+ header{padding:0 0 1.6rem;flex-wrap:nowrap}
+ h1{font-size:6.6rem}
+ .crew svg{width:9rem}
+ .stars{font-size:3.4rem;padding:.6rem 2rem .6rem 1.2rem}.stars svg{width:4.4rem;height:4.4rem}
+ .home{flex:1;min-height:52rem;grid-template-columns:repeat(4,minmax(0,1fr));grid-template-rows:repeat(2,minmax(0,1fr));gap:2.4rem 1.6vw}
+ .act{padding:1.4rem 1vw;align-content:center;border-radius:3.4rem}
+ .act>svg{width:auto;height:15rem;max-width:92%}
+ .act b{font-size:5.2rem}.act small{font-size:2.4rem;line-height:1.2}
+ .act .lv i{width:1.5rem;height:1.5rem}
+ .mine-b{margin-top:2rem;padding:1.3rem;font-size:2.8rem;border-radius:3rem}
+ .note{font-size:1.9rem;margin:1.2rem .4vw 0}
+ #game:not([hidden]){height:96.8rem;min-height:0}
+ .top{padding:0 0 1.4rem}
+ .ib{width:8.5rem;height:8.5rem}
+ .lvb{font-size:2.6rem;padding:1rem 2.2rem}
+ .dots i{width:2.8rem;height:2.8rem}
+ .board{overflow:hidden;padding:2.4rem 2.2vw;border-radius:4rem;min-height:0}
+ .ask{font-size:4.8rem;min-height:0}.ask button{width:8rem;height:8rem}
+ .show{margin:1.6rem 0 0}
+ .show svg{width:11rem}.show .hero svg{width:42rem}
+ .show .em{font-size:9.5rem}.em.xl,.show .em.xl{font-size:30rem}
+ .show .big{font-size:30rem}.show .nb,.show .wd{font-size:12rem}.show .nb{width:11rem}
+ .show .q{width:11rem;height:11rem;font-size:7rem}
+ .show .plus{font-size:9rem}
+ .opts{margin-top:2.4rem;gap:2.4rem 1.8vw}
+ .op{min-height:40rem;border-radius:3.4rem}
+ .op svg{max-width:26rem}.op .t{font-size:20rem}.op .em{font-size:17rem}
+ .op .grp svg{width:7rem}.op .dd i{width:2.2rem;height:2.2rem}
+ /* con un dibujo grande para mirar: pregunta arriba, dibujo a la izquierda y opciones a la derecha */
+ #game .board.split{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.25fr);grid-template-rows:auto minmax(0,1fr);column-gap:3vw;align-items:center}
+ .board.split .ask{grid-column:1/-1}
+ .board.split .show{grid-column:1;margin:0;align-self:center}
+ .board.split .opts{grid-column:2;margin:0;align-self:center;grid-template-columns:repeat(2,minmax(0,1fr))}
+ .board.split .opts.o1{grid-template-columns:minmax(0,1fr)}
+ .board.split .op{min-height:31rem}
+ .board.split .opts.o1 .op{min-height:0;height:20.5rem}
+ .board.split .op svg{max-width:22rem;max-height:24rem}.board.split .op .t{font-size:17rem}.board.split .op .em{font-size:15rem}
+ .board.split .opts.o1 .op svg{max-height:19rem}.board.split .opts.o1 .op .t{font-size:15rem}.board.split .opts.o1 .op .em{font-size:13rem}
+ .un{margin-top:1.8rem}.un .col{gap:1.4rem}
+ .ub{min-height:0;height:calc((76rem - (var(--r) - 1) * 1.4rem) / var(--r))}
+ .ub .em{font-size:calc(52rem / var(--r))}.ub svg{width:auto;height:80%}
+ .mem{margin-top:1.8rem}
+ .done{padding:2rem}.done svg{width:30rem}.done h2{font-size:7rem}.done p{font-size:3rem;margin:.6rem 0}.big-b{font-size:3.4rem;padding:1.6rem 3.6rem}
+}
 [hidden]{display:none!important}
 </style>
 </head>
@@ -272,7 +321,9 @@ var __spreadProps = (a, b) => __defProps(a, __getOwnPropDescs(b));
     need = 5;
     dots2();
     q = gen2(cur, lvOf(cur));
-    $("board").innerHTML = '<div class="ask"><button id="rep" aria-label="Escuchar otra vez">'.concat(SPK, "</button><span>").concat(q.askShow || q.ask, "</span></div>").concat(q.show ? '<div class="show">'.concat(q.show, "</div>") : "", '<div class="opts" style="--n:').concat(q.opts.length, '">').concat(q.opts.map((o, i) => '<button class="op" data-i="'.concat(i, '" aria-label="').concat(o.name || "opción " + (i + 1), '">').concat(o.h, "</button>")).join(""), "</div>");
+    const split = q.show && !/class="(q|plus)"/.test(q.show) && !/class="grid"/.test(q.show);
+    $("board").className = "board" + (split ? " split" : "");
+    $("board").innerHTML = '<div class="ask"><button id="rep" aria-label="Escuchar otra vez">'.concat(SPK, "</button><span>").concat(q.askShow || q.ask, "</span></div>").concat(q.show ? '<div class="show">'.concat(q.show, "</div>") : "", '<div class="opts').concat(q.opts.length <= 3 ? " o1" : "", '" style="--n:').concat(q.opts.length, '">').concat(q.opts.map((o, i) => '<button class="op" data-i="'.concat(i, '" aria-label="').concat(o.name || "opción " + (i + 1), '">').concat(o.h, "</button>")).join(""), "</div>");
     say2(hi + q.ask);
     hi = "";
   }, answer2 = function(b) {
@@ -297,13 +348,23 @@ var __spreadProps = (a, b) => __defProps(a, __getOwnPropDescs(b));
       }
     }
   }, memo2 = function(lv) {
-    const n = [0, 3, 4, 5, 6, 8, 10, 12][lv], mine = shuf(MINE).slice(0, Math.ceil(n / 2)), cs = [...mine, ...shuf(CH).slice(0, n - mine.length)], cards = shuf([...cs, ...cs]), cols = { 6: 3, 10: 5, 20: 5, 24: 6 }[n * 2] || 4;
+    $("board").className = "board";
+    const n = [0, 3, 4, 5, 6, 8, 10, 12][lv], mine = shuf(MINE).slice(0, Math.ceil(n / 2)), cs = [...mine, ...shuf(CH).slice(0, n - mine.length)], cards = shuf([...cs, ...cs]);
+    let cols = 3, best = 0;
+    const W = Math.min(window.innerWidth * 0.9, 1400), H = window.innerHeight * 0.62;
+    for (let c = 2; c <= 10; c++) {
+      const r = Math.ceil(n * 2 / c), z = Math.min(W / c, H / r);
+      if (z > best + 0.5) {
+        best = z;
+        cols = c;
+      }
+    }
     need = n;
     step = 0;
     mem = { cards, open: [] };
     dots2();
     q = { ask: "Encontrá los pares iguales. Tocá dos cartas.", memo: 1 };
-    $("board").innerHTML = '<div class="ask"><button id="rep" aria-label="Escuchar otra vez">'.concat(SPK, '</button><span>Encontrá los pares</span></div><div class="mem" style="--c:').concat(cols, ";--r:").concat(Math.ceil(n * 2 / cols), '">').concat(cards.map((c, i) => '<button class="mc" data-m="'.concat(i, '" aria-label="Carta ').concat(i + 1, '"><span class="back">').concat(STAR, '</span><span class="front">').concat(ch(c), "</span></button>")).join(""), "</div>");
+    $("board").innerHTML = '<div class="ask"><button id="rep" aria-label="Escuchar otra vez">'.concat(SPK, '</button><span>Encontrá los pares</span></div><div class="mem" style="--c:').concat(cols, ";--r:").concat(Math.ceil(n * 2 / cols), ";max-width:").concat(Math.floor(best * cols), 'px">').concat(cards.map((c, i) => '<button class="mc" data-m="'.concat(i, '" aria-label="Carta ').concat(i + 1, '"><span class="back">').concat(STAR, '</span><span class="front">').concat(ch(c), "</span></button>")).join(""), "</div>");
     say2(hi + q.ask);
     hi = "";
   }, flip2 = function(b) {
@@ -335,6 +396,7 @@ var __spreadProps = (a, b) => __defProps(a, __getOwnPropDescs(b));
       busy = false;
     }, 1200);
   }, unir2 = function(lv) {
+    $("board").className = "board";
     const n = [0, 3, 3, 4, 4, 5, 5, 6][lv], ths = Object.keys(PAIRS).filter((k) => PAIRS[k].min <= lv), th = PAIRS[pick(ths)], ps = shuf(th.L).slice(0, Math.min(n, th.L.length));
     need = ps.length;
     step = 0;
@@ -399,6 +461,7 @@ var __spreadProps = (a, b) => __defProps(a, __getOwnPropDescs(b));
     $("mmsg").textContent = "";
     $("mlist").innerHTML = MIOS.length ? MIOS.map((m) => '<div class="mi"><img src="'.concat(m.img, '" alt=""><b>').concat(m.n, '</b><button data-del="').concat(m.id, '" aria-label="Borrar ').concat(m.n, '">✕</button></div>')).join("") : "<p>Todavía no hay personajes.</p>";
   }, finish2 = function() {
+    $("board").className = "board";
     busy = false;
     st.total++;
     st.rounds[cur] = (st.rounds[cur] || 0) + 1;
@@ -423,6 +486,12 @@ var __spreadProps = (a, b) => __defProps(a, __getOwnPropDescs(b));
   };
   var say = say2, tone = tone2, home = home2, start = start2, newRound = newRound2, dots = dots2, gen = gen2, next = next2, answer = answer2, memo = memo2, flip = flip2, unir = unir2, tapU = tapU2, drawLines = drawLines2, mineView = mineView2, finish = finish2, confetti = confetti2;
   const $ = (id) => document.getElementById(id);
+  const fitH = () => {
+    document.documentElement.style.fontSize = window.innerHeight / 100 + "px";
+  };
+  fitH();
+  addEventListener("resize", fitH);
+  addEventListener("orientationchange", () => setTimeout(fitH, 300));
   const pick = (a) => a[Math.floor(Math.random() * a.length)];
   const shuf = (a) => {
     a = [...a];
