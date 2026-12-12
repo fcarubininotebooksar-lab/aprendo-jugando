@@ -105,6 +105,32 @@ label.big-b{cursor:pointer;display:inline-block}
 #mmsg{font-weight:700;color:var(--coral);min-height:1.4em}
 @media(max-width:560px){.home{gap:12px}.act{padding:12px 8px 10px}.ib{width:54px;height:54px}.dots i{width:16px;height:16px}.crew{order:3;flex-basis:100%}}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}.conf{display:none}}
+/* tablets y pantallas grandes: ocupar el alto y agrandar */
+#game:not([hidden]){display:flex;flex-direction:column;min-height:calc(100dvh - 32px)}
+#game .board{flex:1;display:flex;flex-direction:column;justify-content:space-evenly}
+.ib{width:clamp(54px,9vmin,84px);height:clamp(54px,9vmin,84px)}.ib svg{width:50%;height:50%}
+.lvb{font-size:clamp(16px,2.6vmin,24px);padding:8px 18px}
+.dots i{width:clamp(16px,3vmin,30px);height:clamp(16px,3vmin,30px)}
+.ask{font-size:clamp(24px,4.8vmin,46px)}.ask button{width:clamp(56px,8vmin,80px);height:clamp(56px,8vmin,80px)}.ask button svg{width:55%;height:55%}
+.show svg{width:clamp(54px,12vmin,130px)}
+.show .hero svg{width:clamp(130px,32vmin,300px)}
+.show .em{font-size:clamp(48px,11vmin,120px)}
+.em.xl,.show .em.xl{font-size:clamp(96px,24vmin,230px)}
+.show .big{font-size:clamp(90px,24vmin,230px)}
+.show .nb,.show .wd{font-size:clamp(56px,12vmin,130px)}.show .nb{width:clamp(54px,12vmin,130px)}
+.show .q{width:clamp(54px,12vmin,130px);font-size:clamp(44px,8vmin,80px)}
+.opts{max-width:1200px;width:100%;margin-inline:auto}
+.op{min-height:clamp(120px,28vmin,300px)}
+.op svg{max-width:clamp(100px,24vmin,240px)}
+.op .t{font-size:clamp(64px,17vmin,180px)}
+.op .em{font-size:clamp(54px,15vmin,160px)}
+.op .grp svg{width:clamp(30px,6.5vmin,64px)}
+.op .dd i{width:clamp(12px,2vmin,20px);height:clamp(12px,2vmin,20px)}
+.un{max-width:min(980px,100%);width:100%}
+.ub{min-height:clamp(78px,min(14vmin,calc((100dvh - 260px) / var(--r,4))),170px)}
+.ub .em{font-size:clamp(44px,min(13vmin,calc((100dvh - 300px) / var(--r,4) * .75)),120px)}
+.ub svg{width:clamp(60px,min(12vmin,calc((100dvh - 300px) / var(--r,4) * .85)),140px)}
+.mem{width:100%;max-width:min(100%,calc((100dvh - 260px) * var(--c) / var(--r)))}
 [hidden]{display:none!important}
 </style>
 </head>
@@ -401,7 +427,7 @@ function answer(b){if(busy)return;const o=q.opts[+b.dataset.i];
 /* ---- memoria ---- */
 function memo(lv){const n=[0,3,4,5,6,8,10,12][lv],mine=shuf(MINE).slice(0,Math.ceil(n/2)),cs=[...mine,...shuf(CH).slice(0,n-mine.length)],cards=shuf([...cs,...cs]),cols={6:3,10:5,20:5,24:6}[n*2]||4;
  need=n;step=0;mem={cards,open:[]};dots();q={ask:'Encontrá los pares iguales. Tocá dos cartas.',memo:1};
- $('board').innerHTML=`<div class="ask"><button id="rep" aria-label="Escuchar otra vez">${SPK}</button><span>Encontrá los pares</span></div><div class="mem" style="--c:${cols}">${cards.map((c,i)=>`<button class="mc" data-m="${i}" aria-label="Carta ${i+1}"><span class="back">${STAR}</span><span class="front">${ch(c)}</span></button>`).join('')}</div>`;
+ $('board').innerHTML=`<div class="ask"><button id="rep" aria-label="Escuchar otra vez">${SPK}</button><span>Encontrá los pares</span></div><div class="mem" style="--c:${cols};--r:${Math.ceil(n*2/cols)}">${cards.map((c,i)=>`<button class="mc" data-m="${i}" aria-label="Carta ${i+1}"><span class="back">${STAR}</span><span class="front">${ch(c)}</span></button>`).join('')}</div>`;
  say(hi+q.ask);hi=''}
 function flip(b){if(busy||b.classList.contains('up'))return;b.classList.add('up');flipS();mem.open.push(+b.dataset.m);
  if(mem.open.length<2)return;busy=true;const [i,j]=mem.open,cs=mem.cards,el=k=>$('board').querySelector(`.mc[data-m="${k}"]`);
@@ -412,7 +438,7 @@ function flip(b){if(busy||b.classList.contains('up'))return;b.classList.add('up'
 function unir(lv){const n=[0,3,3,4,4,5,5,6][lv],ths=Object.keys(PAIRS).filter(k=>PAIRS[k].min<=lv),th=PAIRS[pick(ths)],ps=shuf(th.L).slice(0,Math.min(n,th.L.length));
  need=ps.length;step=0;dots();un={ps,sel:null,got:[],miss:0};q={ask:th.t+'. Tocá uno de cada lado.'};
  const Li=shuf(ps.map((_,i)=>i)),Ri=shuf(ps.map((_,i)=>i));
- $('board').innerHTML=`<div class="ask"><button id="rep" aria-label="Escuchar otra vez">${SPK}</button><span>${th.t}</span></div><div class="un" id="un"><svg class="lines" id="lines"></svg><div class="col">${Li.map(i=>`<button class="ub" data-s="0" data-p="${i}" aria-label="${ps[i][1]}">${picS(ps[i][0])}</button>`).join('')}</div><div class="col">${Ri.map(i=>`<button class="ub" data-s="1" data-p="${i}" aria-label="${ps[i][3]}">${em(ps[i][2])}</button>`).join('')}</div></div>`;
+ $('board').innerHTML=`<div class="ask"><button id="rep" aria-label="Escuchar otra vez">${SPK}</button><span>${th.t}</span></div><div class="un" id="un" style="--r:${ps.length}"><svg class="lines" id="lines"></svg><div class="col">${Li.map(i=>`<button class="ub" data-s="0" data-p="${i}" aria-label="${ps[i][1]}">${picS(ps[i][0])}</button>`).join('')}</div><div class="col">${Ri.map(i=>`<button class="ub" data-s="1" data-p="${i}" aria-label="${ps[i][3]}">${em(ps[i][2])}</button>`).join('')}</div></div>`;
  say(hi+q.ask);hi=''}
 const ub=(s,p)=>$('board').querySelector(`.ub[data-s="${s}"][data-p="${p}"]`);
 function tapU(b){if(busy||b.classList.contains('got'))return;const s=+b.dataset.s,p=+b.dataset.p;
