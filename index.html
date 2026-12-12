@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Aprendo jugando</title>
+<title>Felipe aprende jugando</title>
 <meta name="claude:search" content="Juego educativo para chicos de cuatro años con seis actividades: figuras, números, letras, lógica, sombras y memoria, con héroes, cachorros rescatistas y criaturitas dibujados a mano. Una voz dice qué hay que tocar y el chico elige entre botones grandes. Cada ronda termina con una estrella y la dificultad sube sola en cinco niveles.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;700;800&display=swap" rel="stylesheet">
@@ -85,7 +85,7 @@ h1{margin:0;font-weight:800;font-size:clamp(34px,6vw,52px);line-height:1.05;colo
 <body>
 <div class="wrap">
   <section id="home">
-    <header><h1>Aprendo jugando</h1><div class="crew" id="crew"></div><div class="stars" aria-label="Estrellas ganadas"><svg viewBox="0 0 100 100"><polygon points="50,6 62,38 96,38 68,58 79,92 50,72 21,92 32,58 4,38 38,38" fill="#ffd23f" stroke="#e0a800" stroke-width="5" stroke-linejoin="round"/></svg><span id="total">0</span></div></header>
+    <header><h1>¡Hola, Felipe!</h1><div class="crew" id="crew"></div><div class="stars" aria-label="Estrellas ganadas"><svg viewBox="0 0 100 100"><polygon points="50,6 62,38 96,38 68,58 79,92 50,72 21,92 32,58 4,38 38,38" fill="#ffd23f" stroke="#e0a800" stroke-width="5" stroke-linejoin="round"/></svg><span id="total">0</span></div></header>
     <div class="home" id="acts"></div>
     <p class="note">Para grandes: la voz dice qué tocar; el parlante la repite. Cada ronda termina con una estrella; hay cinco niveles y la dificultad sube sola cada dos rondas. El botón de nivel la cambia a mano.</p>
   </section>
@@ -196,6 +196,8 @@ const NUM=['cero','uno','dos','tres','cuatro','cinco','seis','siete','ocho','nue
 const LET={A:['a','avión'],B:['be','barco'],C:['ce','casa'],D:['de','dedo'],E:['e','elefante'],F:['efe','foca'],G:['ge','gato'],I:['i','isla'],L:['ele','luna'],M:['eme','mamá'],N:['ene','nube'],O:['o','oso'],P:['pe','papá'],R:['erre','ratón'],S:['ese','sol'],T:['te','tomate'],U:['u','uva']};
 const LK=Object.keys(LET),VOW=['A','E','I','O','U'];
 const PRAISE=['¡Muy bien!','¡Genial!','¡Excelente!','¡Bravo!','¡Lo hiciste!','¡Súper!','¡Sos un héroe!','¡Misión cumplida!'];
+const NOMBRE='Felipe';
+const praise=()=>{const p=pick(PRAISE);return Math.random()<.4?p.replace(/!$/,', '+NOMBRE+'!'):p};
 const TRY=['Probá otra vez','Casi. Otra vez','Mirá bien y probá de nuevo'];
 const MAXN=[0,3,5,7,10,10];
 const near=(n,k,lo,hi)=>{const r=[];for(let d=1;r.length<k-1&&d<=hi-lo;d++)shuf([n-d,n+d]).forEach(x=>{if(x>=lo&&x<=hi&&r.length<k-1)r.push(x)});return shuf([n,...r])};
@@ -280,12 +282,12 @@ let st={total:0,rounds:{}};
 try{st=Object.assign(st,JSON.parse(localStorage.getItem('aprendo-v1')||'{}'))}catch(e){}
 const save=()=>{try{localStorage.setItem('aprendo-v1',JSON.stringify(st))}catch(e){}};
 const lvOf=k=>st.lv?.[k]||Math.min(5,1+Math.floor((st.rounds[k]||0)/2));
-let cur=null,q=null,step=0,need=5,miss=0,busy=false,seen=new Set(),lastT=null,mem=null;
+let hola=0,hi='',cur=null,q=null,step=0,need=5,miss=0,busy=false,seen=new Set(),lastT=null,mem=null;
 
 function home(){$('game').hidden=true;$('home').hidden=false;$('total').textContent=st.total;
  $('crew').innerHTML=[HER[0],PUP[1],CRE[3],HER[1],CRE[1]].map(c=>ch(c)).join('');
  $('acts').innerHTML=Object.entries(ACTS).map(([k,a])=>`<button class="act" data-k="${k}">${ICON[k]}<b>${a.name}</b><small>${a.sub}</small><span class="lv">${[1,2,3,4,5].map(i=>`<i class="${i<=lvOf(k)?'on':''}"></i>`).join('')}</span></button>`).join('')}
-function start(k){cur=k;newRound();$('home').hidden=true;$('game').hidden=false;next()}
+function start(k){cur=k;if(!hola){hola=1;hi='¡Hola, '+NOMBRE+'! Vamos a jugar. '}newRound();$('home').hidden=true;$('game').hidden=false;next()}
 function newRound(){step=0;seen=new Set();lastT=null;$('lvb').textContent='Nivel '+lvOf(cur)}
 function dots(){$('dots').innerHTML=[...Array(need)].map((_,i)=>`<i class="${i<step?'on':''}"></i>`).join('')}
 function gen(k,lv){const T=ACTS[k].T.filter(t=>lv>=t[0]);let r;
@@ -295,9 +297,9 @@ function next(){busy=false;miss=0;
  if(ACTS[cur].memo)return memo(lvOf(cur));
  need=5;dots();q=gen(cur,lvOf(cur));
  $('board').innerHTML=`<div class="ask"><button id="rep" aria-label="Escuchar otra vez">${SPK}</button><span>${q.askShow||q.ask}</span></div>${q.show?`<div class="show">${q.show}</div>`:''}<div class="opts" style="--n:${q.opts.length}">${q.opts.map((o,i)=>`<button class="op" data-i="${i}" aria-label="${o.name||'opción '+(i+1)}">${o.h}</button>`).join('')}</div>`;
- say(q.ask)}
+ say(hi+q.ask);hi=''}
 function answer(b){if(busy)return;const o=q.opts[+b.dataset.i];
- if(o.ok){busy=true;b.classList.add('yes');ding();say(pick(PRAISE)+(q.good?' '+q.good+'.':''));step++;dots();setTimeout(()=>step>=need?finish():next(),1800)}
+ if(o.ok){busy=true;b.classList.add('yes');ding();say(praise()+(q.good?' '+q.good+'.':''));step++;dots();setTimeout(()=>step>=need?finish():next(),1800)}
  else{miss++;boop();b.classList.add('shake','no');say(pick(TRY)+(o.name?'. Tocaste '+o.name:''));
   if(miss>=2){const i=q.opts.findIndex(x=>x.ok);$('board').querySelector(`.op[data-i="${i}"]`).classList.add('hint')}}}
 
@@ -305,16 +307,16 @@ function answer(b){if(busy)return;const o=q.opts[+b.dataset.i];
 function memo(lv){const n=[0,3,4,5,6,8][lv],cs=shuf(CH).slice(0,n),cards=shuf([...cs,...cs]),cols=n*2<=6?3:n*2===10?5:4;
  need=n;step=0;mem={cards,open:[]};dots();q={ask:'Encontrá los pares iguales. Tocá dos cartas.',memo:1};
  $('board').innerHTML=`<div class="ask"><button id="rep" aria-label="Escuchar otra vez">${SPK}</button><span>Encontrá los pares</span></div><div class="mem" style="--c:${cols}">${cards.map((c,i)=>`<button class="mc" data-m="${i}" aria-label="Carta ${i+1}"><span class="back">${STAR}</span><span class="front">${ch(c)}</span></button>`).join('')}</div>`;
- say(q.ask)}
+ say(hi+q.ask);hi=''}
 function flip(b){if(busy||b.classList.contains('up'))return;b.classList.add('up');flipS();mem.open.push(+b.dataset.m);
  if(mem.open.length<2)return;busy=true;const [i,j]=mem.open,cs=mem.cards,el=k=>$('board').querySelector(`.mc[data-m="${k}"]`);
- if(cs[i]===cs[j])setTimeout(()=>{el(i).classList.add('got');el(j).classList.add('got');ding();say(pick(PRAISE)+' '+cap(cs[i].n));step++;dots();mem.open=[];busy=false;if(step>=need){busy=true;setTimeout(finish,1500)}},400);
+ if(cs[i]===cs[j])setTimeout(()=>{el(i).classList.add('got');el(j).classList.add('got');ding();say(praise()+' '+cap(cs[i].n));step++;dots();mem.open=[];busy=false;if(step>=need){busy=true;setTimeout(finish,1500)}},400);
  else setTimeout(()=>{el(i).classList.remove('up');el(j).classList.remove('up');mem.open=[];busy=false},1200)}
 
 function finish(){busy=false;st.total++;st.rounds[cur]=(st.rounds[cur]||0)+1;save();fanfare();confetti();
  const up=!st.lv?.[cur]&&st.rounds[cur]%2===0&&st.rounds[cur]<=8;
- say('¡Ganaste una estrella!'+(up?' Ahora es un poquito más difícil.':''));
- $('board').innerHTML=`<div class="done">${STAR}<h2>¡Ganaste una estrella!</h2><p>Ya tenés ${st.total} ${st.total===1?'estrella':'estrellas'}.</p><div class="row"><button class="big-b" id="again">Jugar otra vez</button><button class="big-b alt" id="tohome">Elegir otro juego</button></div></div>`;
+ say('¡Ganaste una estrella, '+NOMBRE+'!'+(up?' Ahora es un poquito más difícil.':''));
+ $('board').innerHTML=`<div class="done">${STAR}<h2>¡Ganaste una estrella, ${NOMBRE}!</h2><p>Ya tenés ${st.total} ${st.total===1?'estrella':'estrellas'}.</p><div class="row"><button class="big-b" id="again">Jugar otra vez</button><button class="big-b alt" id="tohome">Elegir otro juego</button></div></div>`;
  $('lvb').textContent='Nivel '+lvOf(cur)}
 function confetti(){const cs=['#ffd23f','#ff5d73','#2bb24c','#1d70d6','#ff8c1a'];for(let i=0;i<40;i++){const d=document.createElement('i');d.className='conf';d.style.left=Math.random()*100+'vw';d.style.background=pick(cs);d.style.animationDelay=Math.random()*.6+'s';document.body.appendChild(d);setTimeout(()=>d.remove(),2600)}}
 
